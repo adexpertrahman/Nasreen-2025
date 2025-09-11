@@ -149,14 +149,15 @@
     </div>
 
     <div style="margin:18px 0 8px">
-      <button class="btn btn-wa open-form">💬 Click to Message on WhatsApp</button>
+      <!-- DIRECT WhatsApp button: opens WhatsApp with fixed message and fires Contact event -->
+      <a href="#" class="btn btn-wa wa-direct" data-message="Hye nasreen mam i am intreted in this work pls share me work detels">💬 Click to Message on WhatsApp</a>
     </div>
   </header>
 
   <!-- ====== FEATURES ====== -->
   <section class="section container">
     <h2>🌱 Aap Yahan Seekhenge</h2>
-    <p style="text-align:center;color:var(--gold-soft);margin:0 0 14px">Real, skill‑based aur sustainable online income opportunity</p>
+    <p style="text-align:center;color:var(--gold-soft);margin:0 0 14px">Real, skill-based aur sustainable online income opportunity</p>
     <div class="features">
       <div class="feature"><div class="icon">✨</div><div style="font-weight:800">Digital Skills</div><div style="color:var(--muted);font-size:13px">Market skills in demand</div></div>
       <div class="feature"><div class="icon">📞</div><div style="font-weight:800">Phone Se Kaam</div><div style="color:var(--muted);font-size:13px">Work via phone</div></div>
@@ -170,13 +171,14 @@
     <h2>✨ What Happens When You Join?</h2>
     <div class="steps">
       <div class="step"><div class="bubble">1</div><div><b>Instant Connection</b><br/><span style="color:#ccc">Message on WhatsApp and connect with me for personal guidance.</span></div></div>
-      <div class="step"><div class="bubble">2</div><div><b>Complete Access</b><br/><span style="color:#ccc">Step‑by‑step training & support system to grow fast.</span></div></div>
+      <div class="step"><div class="bubble">2</div><div><b>Complete Access</b><br/><span style="color:#ccc">Step-by-step training & support system to grow fast.</span></div></div>
       <div class="step"><div class="bubble">3</div><div><b>Daily Mentorship</b><br/><span style="color:#ccc">Guidance, motivation & support daily.</span></div></div>
       <div class="step"><div class="bubble">4</div><div><b>Start Earning</b><br/><span style="color:#ccc">Begin your journey with confidence from Week 1.</span></div></div>
     </div>
 
     <div style="text-align:center;margin-top:18px">
-      <button class="btn btn-wa open-form">💬 Click to Message on WhatsApp</button>
+      <!-- another direct WA button (same behavior) -->
+      <a href="#" class="btn btn-wa wa-direct" data-message="Hye nasreen mam i am intreted in this work pls share me work detels">💬 Click to Message on WhatsApp</a>
     </div>
   </section>
 
@@ -188,7 +190,7 @@
 
       <div class="faq-item">
         <div class="faq-q">What kind of work will I be doing?</div>
-        <div class="faq-a">You'll learn in-demand digital skills like social media management, content creation, digital marketing, and online business strategies. Pure skill‑based & legitimate.</div>
+        <div class="faq-a">You'll learn in-demand digital skills like social media management, content creation, digital marketing, and online business strategies. Pure skill-based & legitimate.</div>
       </div>
       <div class="faq-item">
         <div class="faq-q">When can I expect to start earning?</div>
@@ -196,7 +198,7 @@
       </div>
       <div class="faq-item">
         <div class="faq-q">Do I need prior experience?</div>
-        <div class="faq-a">No prior experience needed — I'll guide you step‑by‑step from basics to advanced.</div>
+        <div class="faq-a">No prior experience needed — I'll guide you step-by-step from basics to advanced.</div>
       </div>
       <div class="faq-item">
         <div class="faq-q">How much time daily do I need?</div>
@@ -209,16 +211,17 @@
   <section class="cta container">
     <h2 style="margin:0 0 6px">🚀 Ready To Start?</h2>
     <p style="margin:0 0 14px;color:var(--gold-soft)">Click below to connect with me on WhatsApp and kickstart your journey!</p>
-    <button class="btn btn-wa open-form">💬 Send Message on WhatsApp</button>
+    <a href="#" class="btn btn-wa wa-direct" data-message="Hye nasreen mam i am intreted in this work pls share me work detels">💬 Send Message on WhatsApp</a>
   </section>
 
   <!-- ====== Footer ====== -->
   <footer class="footer container">
     <div>Made with ❤️ by Nasreen Fatima • All Rights Reserved © 2025</div>
-    <div style="margin-top:6px">Disclaimer: This is not a get‑rich‑quick scheme. It requires learning and consistent effort.</div>
+    <div style="margin-top:6px">Disclaimer: This is not a get-rich-quick scheme. It requires learning and consistent effort.</div>
   </footer>
 
-  <!-- ====== Modal (Single Form for all buttons) ====== -->
+  <!-- ====== Modal (Form) ====== -->
+  <!-- NOTE: modal still available — form continues to submit to Google Apps Script and then opens WhatsApp from submit -->
   <div class="modal" id="leadModal" aria-hidden="true">
     <div class="modal-card">
       <span class="close" id="closeLead">✖</span>
@@ -301,54 +304,75 @@
       q.addEventListener('click',()=>q.parentElement.classList.toggle('active'));
     });
 
-    // Modal open/close
+    // Modal open/close (still usable if you want to open the modal manually via other triggers)
     const modal = document.getElementById('leadModal');
     const closeBtn = document.getElementById('closeLead');
-    document.querySelectorAll('.open-form').forEach(btn=>{
-      btn.addEventListener('click', ()=>{
-        try{ fbq && fbq('track','Contact'); }catch(e){}
-        modal.style.display='flex';
-        modal.setAttribute('aria-hidden','false');
-      });
-    });
     closeBtn.addEventListener('click', ()=>{ modal.style.display='none'; modal.setAttribute('aria-hidden','true'); });
     window.addEventListener('click', e=>{ if(e.target===modal){ modal.style.display='none'; modal.setAttribute('aria-hidden','true'); } });
 
-    // Form submit -> Google Sheet + Lead + WhatsApp redirect (fixed message only)
-    const leadForm = document.getElementById('leadForm');
-    const WA_NUMBER = '918368923089'; // +91 8368923089
+    // ====== WhatsApp direct buttons: open WA with fixed message and track Contact event ======
+    (function(){
+      const WA_NUMBER = '918368923089'; // +91 8368923089 (change if needed)
+      const waButtons = document.querySelectorAll('.wa-direct');
 
-    leadForm.addEventListener('submit', e=>{
-      e.preventDefault();
+      waButtons.forEach(btn=>{
+        btn.addEventListener('click', function(e){
+          e.preventDefault();
+          // message from data-message attribute; fallback to default if empty
+          const rawMsg = (this.getAttribute('data-message') || 'Hello mam, I am interested').trim();
+          const msg = encodeURIComponent(rawMsg);
 
-      const data = {
-        name: document.getElementById('name').value.trim(),
-        phone: document.getElementById('phone').value.trim(),
-        age: document.getElementById('age').value.trim(),
-        gender: document.getElementById('gender').value,
-        profession: document.getElementById('profession').value
-      };
+          // Fire Contact event for FB pixel
+          try{
+            if (typeof fbq === 'function') {
+              fbq('track', 'Contact');
+            }
+          }catch(err){ /* ignore */ }
 
-      // send to Google Apps Script (background)
-      try{
-        fetch('https://script.google.com/macros/s/AKfycbzR34QN8EQCmp6pJsI9LCsvJhS5Ts2PpeO5UGZ7jAeLXZ4lMhxmIk8NN0hmoKc54DCCXw/exec', {
-          method:'POST',
-          body: JSON.stringify(data)
-        }).catch(()=>{});
-      }catch(err){}
+          // open whatsapp in new tab
+          const link = `https://wa.me/${WA_NUMBER}?text=${msg}`;
+          window.open(link, '_blank', 'noopener');
+        });
+      });
+    })();
 
-      // fire Lead pixel
-      try{ fbq && fbq('track','Lead', {value:0.00, currency:'INR'}); }catch(err){}
+    // Form submit -> Google Sheet + Lead pixel + WhatsApp redirect (same as before)
+    (function(){
+      const leadForm = document.getElementById('leadForm');
+      const WA_NUMBER = '918368923089'; // keep same number
+      leadForm.addEventListener('submit', e=>{
+        e.preventDefault();
 
-      // open WhatsApp with fixed message (no personal details)
-      const msg = encodeURIComponent('Hello Nasreen mam, I am intrested in this work ple share me work detels');
-      const link = `https://wa.me/${WA_NUMBER}?text=${msg}`;
-      window.open(link, '_blank');
+        const data = {
+          name: document.getElementById('name').value.trim(),
+          phone: document.getElementById('phone').value.trim(),
+          age: document.getElementById('age').value.trim(),
+          gender: document.getElementById('gender').value,
+          profession: document.getElementById('profession').value
+        };
 
-      // close modal
-      modal.style.display='none';
-      modal.setAttribute('aria-hidden','true');
-    });
+        // send to Google Apps Script (best-effort; errors ignored to avoid blocking user)
+        try{
+          fetch('https://script.google.com/macros/s/AKfycbzR34QN8EQCmp6pJsI9LCsvJhS5Ts2PpeO5UGZ7jAeLXZ4lMhxmIk8NN0hmoKc54DCCXw/exec', {
+            method:'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          }).catch(()=>{});
+        }catch(err){}
+
+        // fire Lead pixel
+        try{ if (typeof fbq === 'function'){ fbq('track','Lead', {value:0.00, currency:'INR'}); } }catch(err){}
+
+        // open WhatsApp with a fixed message (keeps same message used elsewhere)
+        const msg = encodeURIComponent('Hye nasreen mam i am intreted in this work pls share me work detels');
+        const link = `https://wa.me/${WA_NUMBER}?text=${msg}`;
+        window.open(link, '_blank', 'noopener');
+
+        // close modal
+        modal.style.display='none';
+        modal.setAttribute('aria-hidden','true');
+      });
+    })();
   </script>
 </body>
 </html>
